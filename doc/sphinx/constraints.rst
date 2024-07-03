@@ -580,6 +580,13 @@ Please be aware of the fact that a constant per-particle force can be
 set via the ``ext_force`` property of the particles and is not provided
 here.
 
+Periodic fields
+^^^^^^^^^^^^^^^
+
+Homogeneous, time dependent magnetic fields:
+
+* :class:`espressomd.constraints.RotatingMagneticField`
+* :class:`espressomd.constraints.OscillatingMagneticField`
 
 Interpolated Force and Potential fields
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

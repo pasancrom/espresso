@@ -21,7 +21,7 @@
 #include "Constraints.hpp"
 
 #include "HomogeneousMagneticField.hpp"
-#include "OscillatingMagneticField.hpp"
+#include "PeriodicMagneticField.hpp"
 #include "ShapeBasedConstraint.hpp"
 
 #include "ExternalField.hpp"
@@ -57,12 +57,13 @@ void initialize(Utils::Factory<ObjectHandle> *om) {
   om->register_new<ShapeBasedConstraint>("Constraints::ShapeBasedConstraint");
   om->register_new<HomogeneousMagneticField>(
       "Constraints::HomogeneousMagneticField");
+  om->register_new<RotatingMagneticField>("Constraints::RotatingMagneticField");
+  om->register_new<OscillatingMagneticField>("Constraints::OscillatingMagneticField");
   om->register_new<TabulatedForceField>("Constraints::ForceField");
   om->register_new<TabulatedPotentialField>("Constraints::PotentialField");
   om->register_new<Gravity>("Constraints::Gravity");
   om->register_new<FlowField>("Constraints::FlowField");
   om->register_new<HomogeneousFlowField>("Constraints::HomogeneousFlowField");
-  om->register_new<OscillatingMagneticField>("Constraints::OscillatingMagneticField");
 #ifdef ELECTROSTATICS
   om->register_new<ElectricPotential>("Constraints::ElectricPotential");
   om->register_new<LinearElectricPotential>(
