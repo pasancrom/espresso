@@ -30,7 +30,7 @@ namespace Constraints {
 ParticleForce RotatingMagneticField::force(const Particle &p,
                                               const Utils::Vector3d &, double t) {
 #ifdef DIPOLES
-  m_field = {m_field_strength * cos(m_frequency * t), m_field_strength * sin(m_frequency * t), 0.};
+  m_field = {m_field_strength * cos(m_omega * t), m_field_strength * sin(m_omega * t), 0.};
   return {{}, vector_product(p.calc_dip(), m_field)};
 #else
   return {};
@@ -53,7 +53,7 @@ ParticleForce OscillatingMagneticField::force(const Particle &p,
                                               const Utils::Vector3d &, double t) {
 
 #ifdef DIPOLES
-  m_field = {m_field_strength * sin(m_frequency * t), 0., 0.};
+  m_field = {m_field_strength * sin(m_omega * t), 0., 0.};
 
   return {{}, vector_product(p.calc_dip(), m_field)};
 #else

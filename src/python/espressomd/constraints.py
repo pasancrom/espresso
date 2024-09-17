@@ -205,8 +205,8 @@ class RotatingMagneticField(Constraint):
     H:  `float`
     Strength of the magnetic field.
 
-    frequency: `float`
-    Rotation frequency of the magnetic field. Field vector is H * (cos(frequency * t), sin(frequency * t), 0))
+    omega: `float`
+    Rotation angular velocity of the magnetic field. Field vector is H * (cos(omega * t), sin(omega * t), 0))
     """
 
     _so_name = "Constraints::RotatingMagneticField"
@@ -221,8 +221,8 @@ class OscillatingMagneticField(Constraint):
     H:  `float`
     Maximum strength of the magnetic field.
 
-    frequency: `float`
-    Oscillation frequency of the magnetic field. Field vector is H * (sin(frequency * t), 0, 0))
+    omega: `float`
+    Oscillation angular velocity of the magnetic field. Field vector is H * (sin(omega * t), 0, 0))
     """
 
     _so_name = "Constraints::OscillatingMagneticField"

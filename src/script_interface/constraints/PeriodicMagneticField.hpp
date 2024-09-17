@@ -45,11 +45,11 @@ public:
                        m_constraint->set_H(get_value<double>(v));
                      },
                      [this]() { return m_constraint->H(); }}});
-    add_parameters({{"frequency",
+    add_parameters({{"omega",
                      [this](Variant const &v) {
-                       m_constraint->set_frequency(get_value<double>(v));
+                       m_constraint->set_omega(get_value<double>(v));
                      },
-                     [this]() { return m_constraint->frequency(); }}});
+                     [this]() { return m_constraint->omega(); }}});
   }
 
   std::shared_ptr<::Constraints::Constraint> constraint() override {
@@ -78,11 +78,11 @@ public:
                        m_constraint->set_H(get_value<double>(v));
                      },
                      [this]() { return m_constraint->H(); }}});
-    add_parameters({{"frequency",
+    add_parameters({{"omega",
                      [this](Variant const &v) {
-                       m_constraint->set_frequency(get_value<double>(v));
+                       m_constraint->set_omega(get_value<double>(v));
                      },
-                     [this]() { return m_constraint->frequency(); }}});
+                     [this]() { return m_constraint->omega(); }}});
   }
 
   std::shared_ptr<::Constraints::Constraint> constraint() override {

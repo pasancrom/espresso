@@ -32,10 +32,10 @@ public:
   RotatingMagneticField() : m_field({1., 0., 0.}) {}
 
   void set_H(double const &H) { m_field_strength = H; m_field = {H, 0., 0.}; }
-  void set_frequency(double const &w) { m_frequency = w; }
+  void set_omega(double const &w) { m_omega = w; }
 
   Utils::Vector3d const &H() const { return m_field; }
-  double const &frequency() const { return m_frequency; }
+  double const &omega() const { return m_omega; }
 
   void add_energy(const Particle &p, const Utils::Vector3d &, double t,
                   Observable_stat &energy) const override;
@@ -48,7 +48,7 @@ public:
 private:
   double m_field_strength;
   Utils::Vector3d m_field;
-  double m_frequency;
+  double m_omega;
 };
 
 class OscillatingMagneticField : public Constraint {
@@ -56,10 +56,10 @@ public:
   OscillatingMagneticField() : m_field({1., 0., 0.}) {}
 
   void set_H(double const &H) { m_field_strength = H; m_field = {H, 0., 0.}; }
-  void set_frequency(double const &w) { m_frequency = w; }
+  void set_omega(double const &w) { m_omega = w; }
 
   Utils::Vector3d const &H() const { return m_field; }
-  double const &frequency() const { return m_frequency; }
+  double const &omega() const { return m_omega; }
 
   void add_energy(const Particle &p, const Utils::Vector3d &, double t,
                   Observable_stat &energy) const override;
@@ -72,7 +72,7 @@ public:
 private:
   double m_field_strength;
   Utils::Vector3d m_field;
-  double m_frequency;
+  double m_omega;
 };
 
 } /* namespace Constraints */
