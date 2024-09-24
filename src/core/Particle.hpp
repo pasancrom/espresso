@@ -195,9 +195,9 @@ struct ParticleProperties {
 
 #ifdef STOCHASTIC_TERMS
   /** access to the stochastic terms of thermostats */
-  Utils::Vector3d trans_st = {1., 2., 3.};
+  Utils::Vector3d trans_st = {0., 0., 0.};
 #ifdef ROTATION
-  Utils::Vector3d rot_st = {3., 2., 1.};
+  Utils::Vector3d rot_st = {0., 0., 0.};
 #endif
 #endif // STOCHASTIC_TERMS
 
