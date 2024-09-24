@@ -277,6 +277,18 @@ class ParticleHandle(ScriptInterfaceHelper):
             * This torque is specified in the laboratory frame!
             * This needs features ``EXTERNAL_FORCES`` and ``ROTATION``.
 
+    trans_st: (3,) array_like of :obj:`float`
+        Retrieve the translational stochastic term given by the thermostat (force from Langevin, random walk from Brownian dynamics)
+
+        ..  note::
+            This needs the feature ``STOCHASTIC_TERMS``.
+
+    rot_st: (3,) array_like of :obj:`float`
+        Retrieve the rotational stochastic term given by the thermostat (torque from Langevin, random walk from Brownian dynamics)
+
+        ..  note::
+            This needs the features ``STOCHASTIC_TERMS`` and ``ROTATION``.
+
     gamma: :obj:`float` or (3,) array_like of :obj:`float`
         The translational frictional coefficient used in the Langevin,
         Brownian and LB thermostats.

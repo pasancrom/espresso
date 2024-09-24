@@ -376,6 +376,22 @@ ParticleHandle::ParticleHandle() {
        [this]() { return get_particle_data(m_pid).ext_torque(); }},
 #endif // ROTATION
 #endif // EXTERNAL_FORCES
+
+#ifdef STOCHASTIC_TERMS
+      {"trans_st",
+       [this](Variant const &value) {
+         set_particle_property(&Particle::trans_st, value);
+       },
+       [this]() { return get_particle_data(m_pid).trans_st(); }},
+#ifdef ROTATION
+      {"rot_st",
+       [this](Variant const &value) {
+         set_particle_property(&Particle::rot_st, value);
+       },
+       [this]() { return get_particle_data(m_pid).rot_st(); }},
+#endif // ROTATION
+#endif // STOCHASTIC_TERMS
+
 #ifdef THERMOSTAT_PER_PARTICLE
       {"gamma",
        [this](Variant const &value) {

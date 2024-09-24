@@ -193,6 +193,14 @@ struct ParticleProperties {
 #endif // ROTATION
 #endif // EXTERNAL_FORCES
 
+#ifdef STOCHASTIC_TERMS
+  /** access to the stochastic terms of thermostats */
+  Utils::Vector3d trans_st = {1., 2., 3.};
+#ifdef ROTATION
+  Utils::Vector3d rot_st = {3., 2., 1.};
+#endif
+#endif // STOCHASTIC_TERMS
+
 #ifdef ENGINE
   ParticleParametersSwimming swim;
 #endif
@@ -242,6 +250,13 @@ struct ParticleProperties {
     ar & ext_torque;
 #endif
 #endif // EXTERNAL_FORCES
+
+#ifdef STOCHASTIC_TERMS
+    ar & trans_st;
+#ifdef ROTATION
+    ar & rot_st;
+#endif
+#endif // STOCHASTIC_TERMS
 
 #ifdef ENGINE
     ar & swim;
@@ -436,7 +451,6 @@ public:
   auto &force() { return f.f; }
   auto const &force_and_torque() const { return f; }
   auto &force_and_torque() { return f; }
-
   bool is_ghost() const { return l.ghost; }
   void set_ghost(bool const ghost_flag) { l.ghost = ghost_flag; }
   auto &pos_at_last_verlet_update() { return l.p_old; }
@@ -484,6 +498,10 @@ public:
   auto const &ext_torque() const { return p.ext_torque; }
   auto &ext_torque() { return p.ext_torque; }
 #endif // EXTERNAL_FORCES
+#ifdef STOCHASTIC_TERMS
+  auto const &rot_st() const { return p.rot_st; }
+  auto &rot_st() { return p.rot_st; }
+#endif
   auto calc_director() const { return r.calc_director(); }
 #else  // ROTATION
   auto can_rotate() const { return false; }
@@ -557,6 +575,12 @@ public:
   constexpr bool has_fixed_coordinates() const { return false; }
   constexpr bool is_fixed_along(unsigned int const) const { return false; }
 #endif // EXTERNAL_FORCES
+
+#ifdef STOCHASTIC_TERMS
+  auto const &trans_st() const { return p.trans_st; }
+  auto &trans_st() { return p.trans_st; }
+#endif
+
 #ifdef ENGINE
   auto const &swimming() const { return p.swim; }
   auto &swimming() { return p.swim; }

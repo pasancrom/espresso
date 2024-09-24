@@ -46,6 +46,7 @@ PARTICLE_ANISOTROPY             implies ROTATION
 STOKESIAN_DYNAMICS              implies ROTATION
 H5MD
 HDF5                            implies H5MD
+STOCHASTIC_TERMS
 
 /* Rotation */
 ROTATION
