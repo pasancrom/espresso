@@ -320,14 +320,32 @@ void System::System::thermostat_force_init() {
   }
   auto const &langevin = *thermostat->langevin;
   auto const kT = thermostat->kT;
+#ifdef STOCHASTIC_TERMS
+  Utils::Vector3d tmp;
+#endif
   for (auto &p : cell_structure->local_particles()) {
-    if (propagation.should_propagate_with(p, PropagationMode::TRANS_LANGEVIN))
+    if (propagation.should_propagate_with(p, PropagationMode::TRANS_LANGEVIN)) {
+#ifdef STOCHASTIC_TERMS
+      tmp = friction_thermo_langevin(langevin, p, time_step, kT);
+      p.force() += tmp;
+      p.trans_st() = tmp;
+#else
       p.force() += friction_thermo_langevin(langevin, p, time_step, kT);
+#endif
 #ifdef ROTATION
-    if (propagation.should_propagate_with(p, PropagationMode::ROT_LANGEVIN))
+    }
+    if (propagation.should_propagate_with(p, PropagationMode::ROT_LANGEVIN)) {
+#ifdef STOCHASTIC_TERMS
+      tmp = convert_vector_body_to_space(
+          p, friction_thermo_langevin_rotation(langevin, p, time_step, kT));
+      p.torque() += tmp;
+      p.rot_st() = tmp;
+#else // STOCHASTIC_TERMS
       p.torque() += convert_vector_body_to_space(
           p, friction_thermo_langevin_rotation(langevin, p, time_step, kT));
-#endif
+#endif // STOCHASTIC_TERMS
+    }
+#endif // ROTATION
   }
 }
 
