@@ -142,6 +142,11 @@ cdef extern from "particle_data.hpp":
             Quaternion[double] get_particle_axis_quat_body(const particle * p)
             Vector3d get_particle_axis(const particle * p)
 
+            IF STOCHASTIC_TERMS:
+               Vector3d get_particle_trans_st(const particle * p)
+               Vector3d get_particle_rot_st(const particle * p)
+               Vector3d get_particle_egg_st(const particle * p)
+
     IF EXTERNAL_FORCES:
         IF ROTATION:
             void set_particle_ext_torque(int part, const Vector3d & torque)

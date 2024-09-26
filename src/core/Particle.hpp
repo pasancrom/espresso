@@ -205,6 +205,10 @@ struct ParticleProperties {
     }
   } egg_model_params;
 
+#ifdef STOCHASTIC_TERMS
+  Utils::Vector3d trans_st = {0., 0., 0.};
+  Utils::Vector3d rot_st = {0., 0., 0.};
+#endif // STOCHASTIC_TERMS
 #endif // EGG_MODEL
 
 #ifdef THERMOSTAT_PER_PARTICLE
@@ -266,11 +270,15 @@ struct ParticleProperties {
 #ifdef VIRTUAL_SITES_RELATIVE
     ar &vs_relative;
 #endif
+#endif // VIRTUAL_SITES
 
 #ifdef EGG_MODEL
     ar &egg_model_params;
-#endif
-#endif // VIRTUAL_SITES
+#ifdef STOCHASTIC_TERMS
+    ar &trans_st;
+    ar &rot_st;
+#endif // STOCHASTIC_TERMS
+#endif // EGG_MODEL
 
 #ifdef THERMOSTAT_PER_PARTICLE
     ar &gamma;
@@ -570,6 +578,12 @@ public:
   auto &aniso_energy() { return p.egg_model_params.aniso_energy; }
   auto const &egg_gamma() const { return p.egg_model_params.egg_gamma; }
   auto &egg_gamma() { return p.egg_model_params.egg_gamma; }
+#ifdef STOCHASTIC_TERMS
+  auto const &trans_st() const { return p.trans_st; }
+  auto &trans_st() { return p.trans_st; }
+  auto const &rot_st() const { return p.rot_st; }
+  auto &rot_st() { return p.rot_st; }
+#endif // STOCHASTIC_TERMS
 #endif // EGG_MODEL
 #else
   constexpr auto is_virtual() const { return p.is_virtual; }

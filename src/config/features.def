@@ -44,6 +44,7 @@ NPT
 ENGINE                          implies ROTATION, EXTERNAL_FORCES
 PARTICLE_ANISOTROPY             implies ROTATION
 STOKESIAN_DYNAMICS              implies ROTATION
+STOCHASTIC_TERMS                implies EGG_MODEL
 
 /* Rotation */
 ROTATION

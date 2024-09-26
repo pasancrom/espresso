@@ -149,6 +149,7 @@ inline Utils::Vector3d bd_drag_vel(Thermostat::GammaType const &brownian_gamma,
  *  @param[in]     dt             Time step
  *  @param[in]     kT             Temperature
  */
+#ifndef STOCHASTIC_TERMS
 inline Utils::Vector3d bd_random_walk(BrownianThermostat const &brownian,
                                       Particle const &p, double dt, double kT) {
   // skip the translation thermalizing for virtual sites unless enabled
@@ -212,6 +213,74 @@ inline Utils::Vector3d bd_random_walk(BrownianThermostat const &brownian,
   }
   return position;
 }
+#else // STOCHASTIC_TERMS
+inline Utils::Vector3d bd_random_walk(BrownianThermostat const &brownian,
+                                      Particle &p, double dt, double kT) {
+  // skip the translation thermalizing for virtual sites unless enabled
+  if (p.is_virtual() and !thermo_virtual)
+    return {};
+
+  Thermostat::GammaType sigma_pos = brownian.sigma_pos;
+#ifdef THERMOSTAT_PER_PARTICLE
+  // override default if particle-specific gamma
+  if (p.gamma() >= Thermostat::GammaType{}) {
+    if (kT > 0.0) {
+      sigma_pos = BrownianThermostat::sigma(kT, p.gamma());
+    } else {
+      sigma_pos = Thermostat::GammaType{};
+    }
+  }
+#endif // THERMOSTAT_PER_PARTICLE
+
+  // Eq. (14.37) is factored by the Gaussian noise (12.22) with its squared
+  // magnitude defined in the second eq. (14.38), schlick10a.
+  Utils::Vector3d delta_pos_body{};
+  auto const noise = Random::noise_gaussian<RNGSalt::BROWNIAN_WALK>(
+      brownian.rng_counter(), brownian.rng_seed(), p.id());
+  for (int j = 0; j < 3; j++) {
+    if (!p.is_fixed_along(j)) {
+#ifndef PARTICLE_ANISOTROPY
+      if (sigma_pos > 0.0) {
+        delta_pos_body[j] = sigma_pos * sqrt(dt) * noise[j];
+      } else {
+        delta_pos_body[j] = 0.0;
+      }
+#else
+      if (sigma_pos[j] > 0.0) {
+        delta_pos_body[j] = sigma_pos[j] * sqrt(dt) * noise[j];
+      } else {
+        delta_pos_body[j] = 0.0;
+      }
+#endif // PARTICLE_ANISOTROPY
+    }
+  }
+
+#ifdef PARTICLE_ANISOTROPY
+  // Particle frictional isotropy check.
+  auto const aniso_flag =
+      (sigma_pos[0] != sigma_pos[1]) || (sigma_pos[1] != sigma_pos[2]);
+  Utils::Vector3d delta_pos_lab;
+  if (aniso_flag) {
+    delta_pos_lab = convert_vector_body_to_space(p, delta_pos_body);
+  }
+#endif
+
+  Utils::Vector3d position = {};
+  for (int j = 0; j < 3; j++) {
+    if (!p.is_fixed_along(j)) {
+#ifdef PARTICLE_ANISOTROPY
+      position[j] += aniso_flag ? delta_pos_lab[j] : delta_pos_body[j];
+#else
+      position[j] += delta_pos_body[j];
+#endif
+    }
+  }
+  if (!p.is_virtual()) {
+    p.trans_st() = position;
+  }
+  return position;
+}
+#endif // STOCHASTIC_TERMS
 
 /** Determine the velocities: random walk part.
  *  From eq. (10.2.16) in @cite pottier10a.
@@ -323,6 +392,7 @@ bd_drag_vel_rot(Thermostat::GammaType const &brownian_gamma_rotation,
  *  @param[in]     dt             Time step
  *  @param[in]     kT             Temperature
  */
+#ifndef STOCHASTIC_TERMS
 inline Utils::Quaternion<double>
 bd_random_walk_rot(BrownianThermostat const &brownian, Particle const &p,
                    double dt, double kT) {
@@ -364,6 +434,51 @@ bd_random_walk_rot(BrownianThermostat const &brownian, Particle const &p,
   }
   return p.quat();
 }
+#else // STOCHASTIC_TERMS
+inline Utils::Quaternion<double>
+bd_random_walk_rot(BrownianThermostat const &brownian, Particle &p,
+                   double dt, double kT) {
+
+  Thermostat::GammaType sigma_pos = brownian.sigma_pos_rotation;
+#ifdef THERMOSTAT_PER_PARTICLE
+  // override default if particle-specific gamma
+  if (p.gamma_rot() >= Thermostat::GammaType{}) {
+    if (kT > 0.) {
+      sigma_pos = BrownianThermostat::sigma(kT, p.gamma_rot());
+    } else {
+      sigma_pos = {}; // just an indication of the infinity
+    }
+  }
+#endif // THERMOSTAT_PER_PARTICLE
+
+  Utils::Vector3d dphi = {};
+  auto const noise = Random::noise_gaussian<RNGSalt::BROWNIAN_ROT_INC>(
+      brownian.rng_counter(), brownian.rng_seed(), p.id());
+  for (int j = 0; j < 3; j++) {
+    if (p.can_rotate_around(j)) {
+#ifndef PARTICLE_ANISOTROPY
+      if (sigma_pos > 0.0) {
+        dphi[j] = noise[j] * sigma_pos * sqrt(dt);
+      }
+#else
+      if (sigma_pos[j] > 0.0) {
+        dphi[j] = noise[j] * sigma_pos[j] * sqrt(dt);
+      }
+#endif // PARTICLE_ANISOTROPY
+    }
+  }
+  dphi = mask(p.rotation(), dphi);
+  p.rot_st() = dphi;
+
+  // making the algorithm independent of the order of the rotations
+  double dphi_m = dphi.norm();
+  if (dphi_m != 0) {
+    auto const dphi_u = dphi / dphi_m;
+    return local_rotate_particle_body(p, dphi_u, dphi_m);
+  }
+  return p.quat();
+}
+#endif // STOCHASTIC_TERMS
 
 /** Determine the angular velocities: random walk part.
  *  An analogy of eq. (10.2.16) in @cite pottier10a.

@@ -335,7 +335,15 @@ inline Utils::Vector3d get_particle_axis(Particle const *p) {
   return p->calc_axis();
 }
 
+#ifdef STOCHASTIC_TERMS
+inline Utils::Vector3d get_particle_trans_st(Particle const *p) {
+  return p->trans_st();
+}
 
+inline Utils::Vector3d get_particle_rot_st(Particle const *p) {
+  return p->rot_st();
+}
+#endif // STOCHASTIC_TERMS
 #endif // EGG_MODEL
 
 #ifdef EXTERNAL_FORCES

@@ -834,6 +834,47 @@ cdef class ParticleHandle:
                 cdef Vector3d axis = get_particle_axis(self.particle_data)
                 return array_locked([axis[0],axis[1],axis[2]])
 
+            IF STOCHASTIC_TERMS:
+                property trans_st:
+                    """ Translational stochastic contribution provided by the thermostat
+
+                    Only works with the Brownian dynamics thermostat.
+
+                    trans_st : (3,) array_like of :obj:`float`
+
+                    .. note::
+                    This needs the feature ``STOCHASTIC_TERMS``.
+
+                    """
+
+                    def __set__(self, q):
+                        raise ValueError("this is a read only attribute")
+
+                    def __get__(self):
+                        self.update_particle_data()
+                        return make_array_locked(
+                            get_particle_trans_st(self.particle_data))
+
+                property rot_st:
+                    """ Rotational stochastic contribution provided by the thermostat
+
+                    Only works with the Brownian dynamics thermostat.
+
+                    trans_st : (3,) array_like of :obj:`float`
+
+                    .. note::
+                    This needs the feature ``STOCHASTIC_TERMS``.
+
+                    """
+
+                    def __set__(self, q):
+                        raise ValueError("this is a read only attribute")
+
+                    def __get__(self):
+                        self.update_particle_data()
+                        return make_array_locked(
+                            get_particle_rot_st(self.particle_data))
+
     IF DIPOLES:
         property dip:
             """
