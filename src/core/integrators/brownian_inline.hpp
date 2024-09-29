@@ -40,6 +40,9 @@ inline void brownian_dynamics_propagator(BrownianThermostat const &brownian,
   for (auto &p : particles) {
     // Don't propagate translational degrees of freedom of vs
     if (!p.is_virtual() or thermo_virtual) {
+#ifdef EGG_MODEL
+      if (!p.is_virtual() or (p.is_virtual() and !p.use_egg_model())) {
+#endif
       p.pos() += bd_drag(brownian.gamma, p, time_step);
       p.v() = bd_drag_vel(brownian.gamma, p);
       p.pos() += bd_random_walk(brownian, p, time_step, kT);
@@ -54,7 +57,7 @@ inline void brownian_dynamics_propagator(BrownianThermostat const &brownian,
       p.omega() += bd_random_walk_vel_rot(brownian, p);
 
 #ifdef EGG_MODEL
-      if (p.is_virtual() and p.use_egg_model()) {
+      } else { // p is virtual & use egg model
         egg_model_bd_internal_rotation(brownian, p, time_step, kT);
       }
 #endif // EGG_MODEL
