@@ -276,7 +276,7 @@ inline Utils::Vector3d bd_random_walk(BrownianThermostat const &brownian,
     }
   }
   if (!p.is_virtual()) {
-    p.trans_st() = position;
+    p.trans_st() = position / dt;
   }
   return position;
 }
@@ -468,14 +468,15 @@ bd_random_walk_rot(BrownianThermostat const &brownian, Particle &p,
     }
   }
   dphi = mask(p.rotation(), dphi);
-  p.rot_st() = dphi;
+  p.rot_st() = dphi; // for dphi == 0
 
   // making the algorithm independent of the order of the rotations
   double dphi_m = dphi.norm();
 
   if (dphi_m != 0) {
     auto const dphi_u = dphi / dphi_m;
-    p.rot_st() = dphi_m * convert_vector_body_to_space(p, dphi_u);
+
+    p.rot_st() = dphi_m * convert_vector_body_to_space(p, dphi_u) / dt; // omega_th
 
     return local_rotate_particle_body(p, dphi_u, dphi_m);
   }

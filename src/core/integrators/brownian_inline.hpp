@@ -45,16 +45,20 @@ inline void brownian_dynamics_propagator(BrownianThermostat const &brownian,
 #endif
       p.pos() += bd_drag(brownian.gamma, p, time_step);
       p.v() = bd_drag_vel(brownian.gamma, p);
-      p.pos() += bd_random_walk(brownian, p, time_step, kT);
-      p.v() += bd_random_walk_vel(brownian, p);
+      p.pos() += bd_random_walk(brownian, p, time_step, kT); // if STOCHASTIC_TERMS, this sets p.trans_st with v_th
+#ifndef STOCHASTIC_TERMS
+      p.v() += bd_random_walk_vel(brownian, p);  // so that if STOCHASTIC_TERMS, we skip this and keep the determistic velocity in p.v
+#endif
 #ifdef ROTATION
       if (!p.can_rotate())
         continue;
       convert_torque_to_body_frame_apply_fix(p);
       p.quat() = bd_drag_rot(brownian.gamma_rotation, p, time_step);
-      p.omega() = bd_drag_vel_rot(brownian.gamma_rotation, p);
-      p.quat() = bd_random_walk_rot(brownian, p, time_step, kT);
-      p.omega() += bd_random_walk_vel_rot(brownian, p);
+      p.omega() = bd_drag_vel_rot(brownian.gamma_rotation, p); // this sets omega to the deterministic angular velicity in body frame. Nothing has to be modified because the accessor p.omega_lab, that converts to lab frame, is what has to be called
+      p.quat() = bd_random_walk_rot(brownian, p, time_step, kT); // if STOCHASTIC_TERMS, this sets p.rot_st to omega_th in lab frame
+#ifndef STOCHASTIC_TERMS
+      p.omega() += bd_random_walk_vel_rot(brownian, p); // here, omega gets a decorrelated noise with respect to the actually performed random rotation, so this should be called if not STOCHASTIC_TERMS only, when we don't need to keep in omega the angular velocity from deterministic torques;
+#endif
 
 #ifdef EGG_MODEL
       } else { // p is virtual & use egg model
