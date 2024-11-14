@@ -43,6 +43,7 @@ inline void egg_model_bd_internal_rotation(BrownianThermostat const &brownian, P
 
 #ifdef STOCHASTIC_TERMS
   Utils::Vector3d st_tmp = {};
+  Utils::Vector3d bd_tmp = {};
 #endif
 
   auto const noise = Random::noise_gaussian<RNGSalt::BROWNIAN_ROT_INC>(brownian.rng_counter(), brownian.rng_seed(), p.id());
@@ -52,11 +53,14 @@ inline void egg_model_bd_internal_rotation(BrownianThermostat const &brownian, P
   for (int j = 0; j < 3; j++) {
 
     // if (p.can_rotate_around(j)) {
+     dphi[j] = (p.torque()[j] + p.internal_magnetic_torque()[j]) * dt_gamma_inv;
 #ifdef STOCHASTIC_TERMS
+     bd_tmp[j] = dphi[j];
      st_tmp[j] = noise[j] * noise_pref;
+     dphi[j] += st_tmp[j];
+#else
+     dphi[j] += noise[j] * noise_pref;
 #endif
-
-     dphi[j] = (p.torque()[j] + p.internal_magnetic_torque()[j]) * dt_gamma_inv + noise[j] * noise_pref;
 
      // }
 
@@ -67,21 +71,26 @@ inline void egg_model_bd_internal_rotation(BrownianThermostat const &brownian, P
   double dphi_m = dphi.norm();
 
 #ifdef STOCHASTIC_TERMS
-  p.rot_st() = dphi;
+  p.rot_st() = st_tmp; // for st_tmp == 0
+  p.omega() = bd_tmp / dt; // omega
+  double st_tmp_m = st_tmp.norm();
 #endif
 
   if (dphi_m != 0.) {
     auto const dphi_u = dphi / dphi_m;
 
 #ifdef STOCHASTIC_TERMS
-    p.rot_st() = dphi_m * convert_vector_body_to_space(p, dphi_u);
+  if (st_tmp_m != 0.) {
+    auto const st_tmp_u = st_tmp / st_tmp_m;
+    p.rot_st() = st_tmp_m * convert_vector_body_to_space(p, st_tmp_u) / dt; // omega_th
+  }
 #endif
 
     if (std::abs(dphi_m) > std::numeric_limits<double>::epsilon())
       // p.vs_relative().quat = p.vs_relative().quat * boost::qvm::rot_quat(mask(p.rotation(), dphi_u), phi);
+      // boost::qvm::rot_quat(mask(p.rotation(), axis_body_frame), phi);
       p.vs_relative().quat = p.vs_relative().quat * boost::qvm::rot_quat(dphi_u, dphi_m);
   }
-
 }
 
 #endif // EGG_MODEL
